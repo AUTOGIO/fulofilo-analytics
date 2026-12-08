@@ -227,8 +227,9 @@ def _write_workbook(original_entries: dict[str, bytes]) -> None:
 def _aggregate_daily_sales(start: dt.date, end: dt.date) -> dict[str, dict[str, float | str]]:
     sales = pd.read_excel(MASTER, sheet_name="DailySales", engine="openpyxl")
     sales.columns = [str(c).strip() for c in sales.columns]
-    sales["Date"] = pd.to_datetime(sales["Date"], errors="coerce").dt.date
-    sales = sales[(sales["Date"] >= start) & (sales["Date"] <= end)]
+    sales["Date"] = sales["Date"].astype(str).str[:10]
+    sales = sales[sales["Date"].notna() & (sales["Date"] != "")]
+    sales = sales[(sales["Date"] >= start.isoformat()) & (sales["Date"] <= end.isoformat())]
     sales["sku"] = sales["sku"].astype(str).str.strip()
     sales["Quantity"] = pd.to_numeric(sales["Quantity"], errors="coerce").fillna(0.0)
     sales["Total"] = pd.to_numeric(sales["Total"], errors="coerce").fillna(0.0)
@@ -401,8 +402,9 @@ def check_anchor_drift(sales: pd.DataFrame) -> dict[str, Any]:
     anchor_rows, _, anchor_revenue, _ = read_sales_summary(anchor)
 
     frame = sales.copy()
-    frame["Date"] = pd.to_datetime(frame["Date"], errors="coerce").dt.date
-    frame = frame[(frame["Date"] >= start) & (frame["Date"] <= end)]
+    frame["Date"] = frame["Date"].astype(str).str[:10]
+    frame = frame[frame["Date"].notna() & (frame["Date"] != "")]
+    frame = frame[(frame["Date"] >= start.isoformat()) & (frame["Date"] <= end.isoformat())]
     frame["Total"] = pd.to_numeric(frame["Total"], errors="coerce").fillna(0.0)
     ledger_revenue = float(frame["Total"].sum())
     drift = round(ledger_revenue - anchor_revenue, 2)

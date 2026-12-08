@@ -8,6 +8,8 @@ Access: http://localhost:8501
 from __future__ import annotations
 
 from datetime import datetime
+import json
+import math
 from pathlib import Path
 import sys
 
@@ -71,6 +73,117 @@ inject_hud_css()
 render_terminal_css()
 render_sidebar(active_page="app.py")
 render_source_health_warning()
+
+
+def render_sim_reorder_section():
+    """Render Monte Carlo reorder KPIs produced by the native SimEngine CLI."""
+    base_path = Path(__file__).resolve().parent.parent / "data"
+    kpi_path = base_path / "sim_reorder_kpis.json"
+    cohort_path = base_path / "sim_input_cohort.json"
+
+    st.markdown("### Reabastecimento Inteligente (Simulação de Risco)")
+
+    if not kpi_path.exists() or not cohort_path.exists():
+        st.info(
+            "Simulação ainda não executada. Execute `./scripts/run_sim_pilot.sh`"
+            " ou sincronize os dados para atualizar os cálculos de segurança."
+        )
+        return
+
+    try:
+        with open(kpi_path, "r", encoding="utf-8") as f:
+            kpi_data = json.load(f)
+        with open(cohort_path, "r", encoding="utf-8") as f:
+            cohort_data = json.load(f)
+
+        df = pd.DataFrame(kpi_data)
+        cohort_df = pd.DataFrame(cohort_data)[["sku", "current_stock"]]
+        df = df.merge(cohort_df, on="sku", how="left")
+
+        df = df.rename(
+            columns={
+                "sku": "SKU",
+                "name": "Produto",
+                "current_stock": "Estoque Atual",
+                "reorder_point": "Ponto de Pedido (ROP)",
+                "recommended_safety_stock": "Estoque de Seg. (SS)",
+                "stockout_risk_current_pct": "Risco de Ruptura (%)",
+                "elapsed_ms": "Latência (ms)",
+            }
+        )
+
+        # Ensure numeric types for calculations
+        df["Estoque Atual"] = pd.to_numeric(df["Estoque Atual"], errors="coerce").fillna(0).astype(int)
+        df["Ponto de Pedido (ROP)"] = pd.to_numeric(df["Ponto de Pedido (ROP)"], errors="coerce")
+        df["Risco de Ruptura (%)"] = pd.to_numeric(df["Risco de Ruptura (%)"], errors="coerce")
+
+        def _suggestion(row):
+            if row["Estoque Atual"] < row["Ponto de Pedido (ROP)"]:
+                return max(5, math.ceil((row["Ponto de Pedido (ROP)"] - row["Estoque Atual"]) / 5) * 5)
+            return 0
+
+        def _status(risk):
+            if risk > 20.0:
+                return "Crítico (Risco Alto)"
+            if risk >= 5.0:
+                return "Atenção"
+            return "Normal"
+
+        df["Sugestão de Reposição (un)"] = df.apply(_suggestion, axis=1).astype(int)
+        df["Status do Estoque"] = df["Risco de Ruptura (%)"].apply(_status)
+
+        # Static summary metrics
+        skus_risco = int((df["Risco de Ruptura (%)"] > 20.0).sum())
+        total_unidades = int(df["Sugestão de Reposição (un)"].sum())
+        total_latency = float(df["Latência (ms)"].sum())
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("SKUs em Risco Iminente", skus_risco)
+        m2.metric("Total de Unidades a Pedir", total_unidades)
+        m3.metric(
+            "Latência do Motor Nativo",
+            f"{total_latency:.2f} ms",
+            delta="Apple Silicon Accelerate (CPU SIMD)",
+        )
+
+        def highlight_risk(val):
+            if isinstance(val, (int, float)) and val > 20.0:
+                return "background-color: #ffcccc; color: #990000; font-weight: bold;"
+            return ""
+
+        selected_cols = [
+            "SKU",
+            "Produto",
+            "Estoque Atual",
+            "Ponto de Pedido (ROP)",
+            "Estoque de Seg. (SS)",
+            "Risco de Ruptura (%)",
+            "Status do Estoque",
+            "Sugestão de Reposição (un)",
+            "Latência (ms)",
+        ]
+        styled_df = df[selected_cols].style.map(highlight_risk, subset=["Risco de Ruptura (%)"])
+
+        st.dataframe(styled_df, width="stretch")
+
+        # Static CSV export of replenishment suggestions
+        replenishment_df = df[df["Sugestão de Reposição (un)"] > 0][selected_cols]
+        csv_data = replenishment_df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "📥 Baixar Sugestão de Compra (CSV)",
+            data=csv_data,
+            file_name="ordem_compra_fulofilo.csv",
+            mime="text/csv",
+        )
+
+        engine = kpi_data[0].get("compute_engine", "Apple Silicon SIMD") if kpi_data else "Apple Silicon SIMD"
+        st.caption(
+            f"Motor: {engine} |"
+            " 100.000 iterações Monte Carlo por SKU"
+        )
+
+    except Exception as e:
+        st.warning(f"Não foi possível carregar as métricas de simulação: {e}")
 
 
 def _f(value: object) -> float:
@@ -379,6 +492,8 @@ with main_col:
         })
     for row in latest_pd.head(3).itertuples(index=False):
         feed_rows.append({"time": str(row.Date)[5:], "type": "SALE", "message": f"{row.Product} | {int(row.Quantity)} un. | {money(row.Total, 2)}", "color": HUD["gold"]})
+    render_sim_reorder_section()
+
     panel("Operational Timeline", "event stream + recent sales", feed(feed_rows))
 
     margin_pd = data["margin"].to_pandas() if not data["margin"].is_empty() else pd.DataFrame()

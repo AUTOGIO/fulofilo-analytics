@@ -1,0 +1,72 @@
+[
+  {
+    "sku": "10039",
+    "name": "Bolsa kit 125",
+    "daily_avg_demand": 7.7647,
+    "daily_demand_std": 27.3031,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 337.0,
+    "service_level": 0.95
+  },
+  {
+    "sku": "10038",
+    "name": "Placa kit 100",
+    "daily_avg_demand": 7.375,
+    "daily_demand_std": 23.9229,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 364.0,
+    "service_level": 0.95
+  },
+  {
+    "sku": "10030",
+    "name": "Caneca louça",
+    "daily_avg_demand": 12.5833,
+    "daily_demand_std": 43.6043,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 238.0,
+    "service_level": 0.95
+  },
+  {
+    "sku": "10005",
+    "name": "Canga elastano",
+    "daily_avg_demand": 10.1111,
+    "daily_demand_std": 35.6331,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 311.0,
+    "service_level": 0.95
+  },
+  {
+    "sku": "10007",
+    "name": "Color 60",
+    "daily_avg_demand": 5.6923,
+    "daily_demand_std": 18.8547,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 405.0,
+    "service_level": 0.95
+  },
+  {
+    "sku": "10025",
+    "name": "Ecobag",
+    "daily_avg_demand": 10.3333,
+    "daily_demand_std": 40.0263,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 270.0,
+    "service_level": 0.95
+  },
+  {
+    "sku": "10015",
+    "name": "Regional infantil",
+    "daily_avg_demand": 5.7037,
+    "daily_demand_std": 19.0865,
+    "lead_time_days": 7.0,
+    "lead_time_std": 3.0,
+    "current_stock": 400.0,
+    "service_level": 0.95
+  }
+]

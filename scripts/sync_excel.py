@@ -444,8 +444,8 @@ def main() -> None:
         po_pl.write_parquet(PARQUET_DIR / "purchase_orders.parquet")
 
     ds = sales.copy()
-    ds["Date"] = pd.to_datetime(ds["Date"], errors="coerce").dt.strftime("%Y-%m-%d")
-    ds["Date"] = ds["Date"].fillna("")
+    ds["Date"] = ds["Date"].astype(str).str[:10]
+    ds["Date"] = ds["Date"].where(ds["Date"] != "NaT", "")
     ds["sku_norm"] = ds["sku_norm"].astype(str)
     ds_pl = pl.DataFrame(
         {
@@ -462,7 +462,8 @@ def main() -> None:
     ds_pl.write_parquet(PARQUET_DIR / "daily_sales.parquet")
 
     cf2 = cf.copy()
-    cf2["Date"] = pd.to_datetime(cf2["Date"], errors="coerce").dt.strftime("%Y-%m-%d").fillna("")
+    cf2["Date"] = cf2["Date"].astype(str).str[:10]
+    cf2["Date"] = cf2["Date"].where(cf2["Date"] != "NaT", "").fillna("")
     cf_pl = pl.DataFrame(
         {
             "Date": cf2["Date"].astype(str),

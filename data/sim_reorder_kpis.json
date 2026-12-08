@@ -1,0 +1,72 @@
+[
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 9.283,
+    "name" : "Bolsa kit 125",
+    "p95_lead_demand" : 187.1,
+    "recommended_safety_stock" : 132.7,
+    "reorder_point" : 187.1,
+    "sku" : "10039",
+    "stockout_risk_current_pct" : 0.1
+  },
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 11.482,
+    "name" : "Placa kit 100",
+    "p95_lead_demand" : 168.8,
+    "recommended_safety_stock" : 117.2,
+    "reorder_point" : 168.8,
+    "sku" : "10038",
+    "stockout_risk_current_pct" : 0
+  },
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 8.888,
+    "name" : "Caneca louça",
+    "p95_lead_demand" : 301.4,
+    "recommended_safety_stock" : 213.3,
+    "reorder_point" : 301.4,
+    "sku" : "10030",
+    "stockout_risk_current_pct" : 11.3
+  },
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 11.961,
+    "name" : "Canga elastano",
+    "p95_lead_demand" : 244.1,
+    "recommended_safety_stock" : 173.4,
+    "reorder_point" : 244.1,
+    "sku" : "10005",
+    "stockout_risk_current_pct" : 1.5
+  },
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 10.389,
+    "name" : "Color 60",
+    "p95_lead_demand" : 132.8,
+    "recommended_safety_stock" : 93,
+    "reorder_point" : 132.8,
+    "sku" : "10007",
+    "stockout_risk_current_pct" : 0
+  },
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 12.269,
+    "name" : "Ecobag",
+    "p95_lead_demand" : 265.1,
+    "recommended_safety_stock" : 192.7,
+    "reorder_point" : 265.1,
+    "sku" : "10025",
+    "stockout_risk_current_pct" : 4.6
+  },
+  {
+    "compute_engine" : "CPU_Accelerate_SIMD",
+    "elapsed_ms" : 12.416,
+    "name" : "Regional infantil",
+    "p95_lead_demand" : 133.2,
+    "recommended_safety_stock" : 93.2,
+    "reorder_point" : 133.2,
+    "sku" : "10015",
+    "stockout_risk_current_pct" : 0
+  }
+]
