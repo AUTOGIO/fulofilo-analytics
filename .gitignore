@@ -80,6 +80,7 @@ tmp/
 *.tmp
 *.bak
 *.orig
+tmp_*.png
 
 # ── Generated reports / exports ────────
 excel/FuloFilo_Report_*.xlsx
@@ -120,11 +121,14 @@ data/automation/
 # ── Codex / AI agent artifacts ─────────
 .codex-predeploy-untracked-*/
 .codex-*.png
+archive/hygiene-*/
 
 # ── App bundles ────────────────────────
 *.app/
 macos/**/.build/
 macos/**/.swiftpm/
+xcuserdata/
+/bin/fulofilo-sim
 
 # ── Excel backups (large, regenerable) ─
 data/excel/backups/

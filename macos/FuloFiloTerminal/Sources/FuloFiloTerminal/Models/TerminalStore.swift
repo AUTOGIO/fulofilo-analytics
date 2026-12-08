@@ -437,6 +437,7 @@ final class TerminalStore {
         // 3. Fallback: try common clone locations
         let homePath = NSHomeDirectory()
         let commonPaths = [
+            (homePath as NSString).appendingPathComponent("Workspace/20-29_Projects/fulofilo-analytics"),
             (homePath as NSString).appendingPathComponent("Documents/GitHub/fulofilo-analytics"),
             (homePath as NSString).appendingPathComponent("Documents/fulofilo-analytics"),
             (homePath as NSString).appendingPathComponent("code/fulofilo-analytics"),

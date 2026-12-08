@@ -13,11 +13,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-# region agent log
-_LOG = Path(__file__).resolve().parent.parent / ".cursor" / "debug-664fb3.log"
-_SESSION = "664fb3"
-
-
 def _agent_log(
     hypothesis_id: str,
     location: str,
@@ -25,21 +20,7 @@ def _agent_log(
     data: dict,
     run_id: str = "cleanup-1",
 ) -> None:
-    _LOG.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "sessionId": _SESSION,
-        "hypothesisId": hypothesis_id,
-        "runId": run_id,
-        "location": location,
-        "message": message,
-        "data": data,
-        "timestamp": int(__import__("time").time() * 1000),
-    }
-    with _LOG.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(payload, default=str) + "\n")
-
-
-# endregion
+    print(f"[{hypothesis_id}] {location}: {message} {json.dumps(data, default=str)}")
 
 ROOT = Path(__file__).resolve().parent.parent
 ACCOUNT_ID = "933e6be352787ffcd0129d7fe436de11"
@@ -248,7 +229,7 @@ def main() -> int:
             {"http_status": pcode, "success": isinstance(pbody, dict) and pbody.get("success")},
         )
 
-    print("Cleanup finished — check logs in .cursor/debug-664fb3.log")
+    print("Cleanup finished.")
     return 0
 
 

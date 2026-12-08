@@ -5,10 +5,8 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
-import json
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,25 +15,7 @@ MASTER = ROOT / "data" / "excel" / "FuloFilo_Master.xlsx"
 BACKUPS = ROOT / "data" / "excel" / "backups"
 IMPORT = ROOT / "scripts" / "import_sales_summary_to_excel.py"
 SYNC = ROOT / "scripts" / "sync_excel.py"
-LOG_PATH = ROOT / ".cursor" / "debug-95ad62.log"
-SESSION = "95ad62"
-PROC = Path("/Users/giovannini_nuovo/Developer/automation/loyverse-data/processed")
-
-# #region agent log
-def _agent_log(location: str, message: str, data: dict, hypothesis_id: str, run_id: str = "monthly-rebuild") -> None:
-    payload = {
-        "sessionId": SESSION,
-        "runId": run_id,
-        "hypothesisId": hypothesis_id,
-        "location": location,
-        "message": message,
-        "data": data,
-        "timestamp": int(time.time() * 1000),
-    }
-    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with LOG_PATH.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
-# #endregion
+PROC = Path.home() / "Developer" / "automation" / "loyverse-data" / "processed"
 
 
 def parse_float(value: object) -> float:
@@ -193,9 +173,6 @@ def main() -> None:
     target = 214_007.94
 
     before = month_revenues()
-    # #region agent log
-    _agent_log("rebuild_sales_monthly.py:main", "before_monthly", {"months": before, "sum": sum(before.values())}, "H2")
-    # #endregion
 
     purge_period(start, end)
 
@@ -235,15 +212,6 @@ def main() -> None:
 
     after = month_revenues()
     total = sum(after.values())
-    # #region agent log
-    _agent_log(
-        "rebuild_sales_monthly.py:main",
-        "after_monthly",
-        {"months": after, "sum": total, "target": target, "planned": planned},
-        "H3",
-        run_id="post-fix",
-    )
-    # #endregion
 
     print("Planned segments:")
     for p in planned:
